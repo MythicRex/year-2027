@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import memory1 from '../assets/memory-1.jpg';
 import memory2 from '../assets/memory-2.jpg';
 import memory3 from '../assets/memory-3.jpg';
@@ -24,6 +24,32 @@ const LETTER = {
   signature: 'Your Bandarr',
   signoff: '~Maruti 🐒',
 };
+
+/**
+ * Renders a photo message with identical wording, but keeps a
+ * standalone punctuation token (",", "!!", "..", "?", ".") glued to
+ * the word before it, so a comma/ellipsis can never be orphaned at
+ * the start of a wrapped line.
+ */
+function renderPhotoText(text) {
+  const groups = [];
+  text.split(' ').forEach((token) => {
+    if (token && /^[,.!?…]+$/.test(token) && groups.length > 0) {
+      groups[groups.length - 1] += ` ${token}`;
+    } else {
+      groups.push(token);
+    }
+  });
+  // The separating space stays OUTSIDE the nowrap span (as a normal
+  // text node) so the browser can still break lines between words;
+  // only "word + punctuation" itself is unbreakable.
+  return groups.map((group, i) => (
+    <Fragment key={i}>
+      {i > 0 ? ' ' : ''}
+      <span className="nowrap">{group}</span>
+    </Fragment>
+  ));
+}
 
 function SlideHint() {
   return (
@@ -78,8 +104,8 @@ function CardBody({ index }) {
       <figure className="photo-frame">
         <img src={data.img} alt={data.alt} draggable={false} decoding="async" />
       </figure>
-      <div className="photo-text-scroll">
-        <p className="photo-text">{data.text}</p>
+      <div className="photo-text-wrap">
+        <p className="photo-text">{renderPhotoText(data.text)}</p>
       </div>
       {/* Anchored at the very bottom of the card (Cards 1–4 only) */}
       <div className="card-bottom-hint"><SlideHint /></div>

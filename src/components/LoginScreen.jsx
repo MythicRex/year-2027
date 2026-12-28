@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Stage 1 — Login.
  * Client-side password gate only (NOT secure authentication):
- * any non-empty name + exact case-sensitive password "Shuzuka".
+ * any non-empty name + password "Shuzuka" in any letter case
+ * (so both "shuzuka" and "Shuzuka" work).
  */
 export default function LoginScreen({ onLogin }) {
   const [name, setName] = useState('');
@@ -31,7 +32,7 @@ export default function LoginScreen({ onLogin }) {
       nameRef.current?.focus();
       return;
     }
-    if (password !== 'Shuzuka') {
+    if (password.trim().toLowerCase() !== 'shuzuka') {
       fail('Hmm… that password doesn’t match. Please try again.');
       return;
     }
@@ -95,7 +96,6 @@ export default function LoginScreen({ onLogin }) {
         <button type="submit" className="primary-btn" disabled={leaving}>
           Let’s Begin →
         </button>
-        <p className="login-hint">Psst… this is a tiny client-side gate, just for fun 🐒</p>
       </form>
     </section>
   );

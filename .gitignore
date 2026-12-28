@@ -3,3 +3,5 @@ dist/
 extracted/
 test-shots/
 .DS_Store
+create-repo.cjs
+check-creds.cjs

@@ -74,16 +74,18 @@ export default function GlobalSnowfall() {
       ctx.translate(x, f.y);
       ctx.rotate(f.rot);
       ctx.globalAlpha = f.alpha;
-      ctx.shadowColor = 'rgba(200,215,255,0.9)';
+      ctx.shadowColor = 'rgba(99,102,241,0.9)';
       ctx.shadowBlur = f.glyph ? 6 : 3;
       if (f.glyph) {
-        ctx.fillStyle = '#ffffff';
+        // Periwinkle (not pure white) so the snow stays visible on the
+        // site's light background as well as over the dark fireworks sky.
+        ctx.fillStyle = '#a5b4fc';
         ctx.font = `${f.r}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('❄', 0, 0);
       } else {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#a5b4fc';
         ctx.beginPath();
         ctx.arc(0, 0, Math.max(0.8, f.r * 0.16), 0, Math.PI * 2);
         ctx.fill();

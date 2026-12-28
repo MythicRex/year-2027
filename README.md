@@ -8,7 +8,7 @@ with photographs and a final letter → "The best part is next ✨" button (same
 link). Global snowfall runs throughout, and pressing browser BACK after the final
 link resets the site to the login screen.
 
-> The login is a client-side password gate only (`Shuzuka`, case-sensitive) — not
+> The login is a client-side password gate only (`Shuzuka`, any letter case) — not
 > secure authentication.
 
 ## Run locally
