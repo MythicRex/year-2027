@@ -4,7 +4,7 @@ import memory2 from '../assets/memory-2.jpg';
 import memory3 from '../assets/memory-3.jpg';
 import memorySound from '../assets/memory-background-music.mp3';
 
-const EXTERNAL_URL = 'https://two-person-chat-eta.vercel.app/room/newyear2026';
+const EXTERNAL_URL = 'https://two-person-chat-eta.vercel.app/room/newyear2027';
 
 /* ---- Exact personal messages (do not edit wording/punctuation) ---- */
 const CARD2_TEXT =
