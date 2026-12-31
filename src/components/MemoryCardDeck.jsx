@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import memory1 from '../assets/memory-1.jpg';
 import memory2 from '../assets/memory-2.jpg';
 import memory3 from '../assets/memory-3.jpg';
+import memorySound from '../assets/memory-background-music.mp3';
 
 const EXTERNAL_URL = 'https://two-person-chat-eta.vercel.app/room/newyear2026';
 
@@ -136,6 +137,8 @@ export default function MemoryCardDeck() {
   const dragRef = useRef({ id: null, startX: 0, startY: 0, dx: 0, horizontal: false });
   const timersRef = useRef([]);
   const frontRef = useRef(0);
+  const audioRef = useRef(null);
+  const audioPendingRef = useRef(false);
   frontRef.current = frontIndex;
 
   const later = useCallback((fn, ms) => {
@@ -152,9 +155,41 @@ export default function MemoryCardDeck() {
   useEffect(() => {
     setShowNext(false);
     if (frontIndex !== 4) return undefined;
-    const t = window.setTimeout(() => setShowNext(true), 5000);
+    const t = window.setTimeout(() => setShowNext(true), 2500);
     return () => window.clearTimeout(t);
   }, [frontIndex]);
+
+  /* Background music: starts 0.1s after the deck mounts and stops
+     when "The best part is next" is clicked (stopAudio below). The
+     fireworks stage already unlocked media playback after the login
+     click; if play is still rejected, the first deck tap retries. */
+  useEffect(() => {
+    const audio = new Audio(memorySound);
+    audioRef.current = audio;
+    audio.preload = 'auto';
+    audio.volume = 0.9;
+    const t = window.setTimeout(() => {
+      audio.play()
+        .then(() => { audioPendingRef.current = false; })
+        .catch(() => { audioPendingRef.current = true; });
+    }, 100);
+    return () => {
+      window.clearTimeout(t);
+      audio.pause();
+      try { audio.currentTime = 0; } catch { /* already released */ }
+      audio.removeAttribute('src');
+      audioRef.current = null;
+    };
+  }, []);
+
+  const stopAudio = useCallback(() => {
+    audioPendingRef.current = false;
+    const audio = audioRef.current;
+    if (audio) {
+      audio.pause();
+      try { audio.currentTime = 0; } catch { /* already released */ }
+    }
+  }, []);
 
   const commitAdvance = useCallback(() => {
     if (lockRef.current || frontRef.current >= 4) return;
@@ -187,6 +222,9 @@ export default function MemoryCardDeck() {
   };
 
   const onPointerDown = (e) => {
+    if (audioPendingRef.current && audioRef.current?.paused) {
+      audioRef.current.play().then(() => { audioPendingRef.current = false; }).catch(() => {});
+    }
     if (lockRef.current || frontRef.current >= 4) return;
     if (e.button !== undefined && e.button > 0) return;
     dragRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, dx: 0, horizontal: false };
@@ -290,6 +328,7 @@ export default function MemoryCardDeck() {
           <a
             className="next-btn"
             href={EXTERNAL_URL}
+            onClick={stopAudio}
             aria-label="The best part is next — continue to our chat room"
           >
             The best part is next ✨
