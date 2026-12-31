@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import GlobalSnowfall from './components/GlobalSnowfall.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
-import Countdown from './components/Countdown.jsx';
 import FireworksStage from './components/FireworksStage.jsx';
 import MemoryCardDeck from './components/MemoryCardDeck.jsx';
 
 /**
  * Stage controller.
- * LOGIN → COUNTDOWN → FIREWORKS (Happy New Year 2027) → MEMORY_CARDS
+ * LOGIN → FIREWORKS (merged 10s countdown + Happy New Year 2027
+ * celebration, replacing the old Countdown and Fireworks stages)
+ * → MEMORY_CARDS
  * The fireworks stage is rendered as its own fixed layer (outside
  * stage-host) so the global snowfall canvas (z-index above it)
  * keeps falling visibly over the fireworks.
@@ -43,10 +44,9 @@ export default function App() {
 
   const handleLogin = useCallback((name) => {
     setUserName(name);
-    setStage('COUNTDOWN');
+    setStage('FIREWORKS');
   }, []);
 
-  const goFireworks = useCallback(() => setStage('FIREWORKS'), []);
   const goCards = useCallback(() => setStage('MEMORY_CARDS'), []);
 
   return (
@@ -68,9 +68,6 @@ export default function App() {
       <main className="stage-host">
         {stage === 'LOGIN' && (
           <LoginScreen key={`login-${resetEpoch}`} onLogin={handleLogin} />
-        )}
-        {stage === 'COUNTDOWN' && (
-          <Countdown key="countdown" onDone={goFireworks} />
         )}
         {stage === 'MEMORY_CARDS' && (
           <MemoryCardDeck key={`deck-${resetEpoch}`} userName={userName} />
